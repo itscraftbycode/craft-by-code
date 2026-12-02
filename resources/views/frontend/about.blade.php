@@ -2,6 +2,13 @@
 
 @php
     $brandName = \App\Models\WebsiteSetting::get('brand_name', 'craft by code');
+    $replaceUpPage = static function (?string $text): string {
+        return str_ireplace(
+            ['UpPage Technology', 'UpPage Team', 'UpPage'],
+            ['CraftByCode', 'CraftByCode Team', 'CraftByCode'],
+            (string) $text
+        );
+    };
 @endphp
 
 @section('title', 'About Us | ' . $brandName . ' - Startup Engineering & Digital Innovation')
@@ -17,7 +24,7 @@
                 Transforming Ideas Into <span class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 dark:from-blue-400 dark:via-indigo-400 dark:to-purple-400 bg-clip-text text-transparent">Digital Solutions</span>
             </h1>
             <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
-                {{ $intro->content ?? 'Founded with a passion for software craftsmanship, CraftByCode empowers startups and enterprises with high-velocity digital solutions.' }}
+                {{ $replaceUpPage($intro->content ?? 'Founded with a passion for software craftsmanship, CraftByCode empowers startups and enterprises with high-velocity digital solutions.') }}
             </p>
         </div>
     </section>
@@ -30,13 +37,27 @@
                 <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                     {{ $story->title ?? 'Born to Build Better Software' }}
                 </h2>
+                @php
+                    $rawStory = trim($replaceUpPage($story->content ?? ''));
+                    if ($rawStory === '') {
+                        $storyParagraphs = [
+                            'CraftByCode started as a tight-knit collective of seasoned engineers and product designers frustrated with bureaucratic agencies that overpromised and underdelivered.',
+                            'We resolved to construct an engineering firm centered on transparent communication, clean code craftsmanship, and relentless commitment to client success. Over the past 5+ years, we have grown into a trusted technology partner for startups, unicorns, and established businesses across North America, Europe, and Asia.',
+                        ];
+                    } elseif (str_contains($rawStory, 'We resolved to construct')) {
+                        $parts = explode('We resolved to construct', $rawStory, 2);
+                        $storyParagraphs = array_values(array_filter([
+                            trim($parts[0]),
+                            'We resolved to construct' . $parts[1],
+                        ]));
+                    } else {
+                        $storyParagraphs = [$rawStory];
+                    }
+                @endphp
                 <div class="text-slate-600 dark:text-slate-300 space-y-4 text-base leading-relaxed">
-                    <p>
-                        {{ $story->content ?? 'CraftByCode started as a tight-knit collective of seasoned engineers and product designers frustrated with bureaucratic agencies that overpromised and underdelivered.' }}
-                    </p>
-                    <p>
-                        We resolved to construct an engineering firm centered on transparent communication, clean code craftsmanship, and relentless commitment to client success. Over the past 5+ years, we have grown into a trusted technology partner for startups, unicorns, and established businesses across North America, Europe, and Asia.
-                    </p>
+                    @foreach($storyParagraphs as $paragraph)
+                        <p>{{ $paragraph }}</p>
+                    @endforeach
                 </div>
                 <div class="grid grid-cols-2 gap-4 pt-4">
                     <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800">

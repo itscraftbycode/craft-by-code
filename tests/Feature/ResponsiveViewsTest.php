@@ -112,5 +112,36 @@ class ResponsiveViewsTest extends TestCase
             ->get('/admin/services/'.$service->id)
             ->assertRedirect(route('admin.services.edit', $service->id));
     }
+
+    public function test_about_page_rebrands_legacy_uppage_and_does_not_duplicate_story(): void
+    {
+        \App\Models\AboutContent::updateOrCreate(
+            ['section_key' => 'intro'],
+            [
+                'title' => 'About UpPage Technology',
+                'subtitle' => 'About UpPage Technology',
+                'content' => 'Founded with a passion for software craftsmanship, UpPage Technology empowers startups.',
+                'is_active' => true,
+            ]
+        );
+
+        \App\Models\AboutContent::updateOrCreate(
+            ['section_key' => 'story'],
+            [
+                'title' => 'Our Story',
+                'subtitle' => 'How We Started',
+                'content' => 'UpPage Technology started as a tight-knit collective of seasoned engineers and product designers frustrated with bureaucratic agencies that overpromised and underdelivered. We resolved to construct an engineering firm centered on transparent communication, clean code craftsmanship, and relentless commitment to client success. Over the past 5+ years, we have grown into a trusted technology partner for startups, unicorns, and established businesses across North America, Europe, and Asia.',
+                'is_active' => true,
+            ]
+        );
+
+        $response = $this->get('/about');
+        $response->assertOk();
+        $response->assertDontSee('UpPage', false);
+        $response->assertSee('CraftByCode started as a tight-knit collective', false);
+
+        $content = $response->getContent();
+        $this->assertEquals(1, substr_count($content, 'We resolved to construct an engineering firm centered on transparent communication'));
+    }
 }
 

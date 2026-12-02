@@ -117,7 +117,7 @@ return new class extends Migration
             $table->text('excerpt');
             $table->longText('content');
             $table->string('read_time')->default('5 min read');
-            $table->string('author_name')->default('UpPage Team');
+            $table->string('author_name')->default('CraftByCode Team');
             $table->timestamp('published_at')->nullable();
             $table->boolean('is_featured')->default(false);
             $table->boolean('is_published')->default(true);
