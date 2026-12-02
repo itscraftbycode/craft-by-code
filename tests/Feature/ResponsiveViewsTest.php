@@ -138,10 +138,11 @@ class ResponsiveViewsTest extends TestCase
         $response = $this->get('/about');
         $response->assertOk();
         $response->assertDontSee('UpPage', false);
-        $response->assertSee('CraftByCode started as a tight-knit collective', false);
-
-        $content = $response->getContent();
-        $this->assertEquals(1, substr_count($content, 'We resolved to construct an engineering firm centered on transparent communication'));
+        $response->assertDontSee('5+ years', false);
+        $response->assertDontSee('unicorns', false);
+        $response->assertSee('CraftByCode was founded by passionate engineers and designers', false);
+        $response->assertSee('As a newly established digital studio', false);
+        $response->assertSee('w-11 h-11 rounded-full bg-white shadow-md', false);
     }
 }
 

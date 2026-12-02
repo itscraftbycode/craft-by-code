@@ -2,6 +2,10 @@
 
 @php
     $brandName = \App\Models\WebsiteSetting::get('brand_name', 'craft by code');
+    $statProjects = \App\Models\WebsiteSetting::get('stat_projects_count', '20+');
+    $statProjectsLabel = \App\Models\WebsiteSetting::get('stat_projects_label', 'Projects Completed');
+    $statSat = \App\Models\WebsiteSetting::get('stat_satisfaction_count', '96%');
+    $statSatLabel = \App\Models\WebsiteSetting::get('stat_satisfaction_label', 'Client Satisfaction');
     $replaceUpPage = static function (?string $text): string {
         return str_ireplace(
             ['UpPage Technology', 'UpPage Team', 'UpPage'],
@@ -39,19 +43,18 @@
                 </h2>
                 @php
                     $rawStory = trim($replaceUpPage($story->content ?? ''));
-                    if ($rawStory === '') {
+                    $hasLegacyExaggeration = $rawStory === ''
+                        || str_contains($rawStory, '5+ years')
+                        || str_contains($rawStory, 'unicorns')
+                        || str_contains($rawStory, 'overpromised and underdelivered');
+
+                    if ($hasLegacyExaggeration) {
                         $storyParagraphs = [
-                            'CraftByCode started as a tight-knit collective of seasoned engineers and product designers frustrated with bureaucratic agencies that overpromised and underdelivered.',
-                            'We resolved to construct an engineering firm centered on transparent communication, clean code craftsmanship, and relentless commitment to client success. Over the past 5+ years, we have grown into a trusted technology partner for startups, unicorns, and established businesses across North America, Europe, and Asia.',
+                            'CraftByCode was founded by passionate engineers and designers who believe great software starts with clean code, honest communication, and real attention to detail.',
+                            'As a newly established digital studio, we focus on building fast, reliable, and user-friendly websites, web applications, and custom software tailored to help growing businesses succeed online.',
                         ];
-                    } elseif (str_contains($rawStory, 'We resolved to construct')) {
-                        $parts = explode('We resolved to construct', $rawStory, 2);
-                        $storyParagraphs = array_values(array_filter([
-                            trim($parts[0]),
-                            'We resolved to construct' . $parts[1],
-                        ]));
                     } else {
-                        $storyParagraphs = [$rawStory];
+                        $storyParagraphs = array_values(array_filter(array_map('trim', preg_split("/\r\n|\n|\r/", $rawStory))));
                     }
                 @endphp
                 <div class="text-slate-600 dark:text-slate-300 space-y-4 text-base leading-relaxed">
@@ -61,12 +64,12 @@
                 </div>
                 <div class="grid grid-cols-2 gap-4 pt-4">
                     <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
-                        <div class="text-2xl font-black text-slate-900 dark:text-white mb-0.5">120+</div>
-                        <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Projects Shipped Globally</div>
+                        <div class="text-2xl font-black text-slate-900 dark:text-white mb-0.5">{{ $statProjects }}</div>
+                        <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">{{ $statProjectsLabel }}</div>
                     </div>
                     <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
-                        <div class="text-2xl font-black text-slate-900 dark:text-white mb-0.5">98%</div>
-                        <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Client Retention &amp; Satisfaction</div>
+                        <div class="text-2xl font-black text-slate-900 dark:text-white mb-0.5">{{ $statSat }}</div>
+                        <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">{{ $statSatLabel }}</div>
                     </div>
                 </div>
             </div>
@@ -79,10 +82,10 @@
                         </div>
                         <h3 class="text-2xl font-extrabold">The {{ $brandName }} Philosophy</h3>
                         <p class="text-blue-100 text-sm leading-relaxed">
-                            "We believe code is an art form backed by rigorous mathematical discipline. Every architecture decision we make aims to deliver measurable business leverage to our clients."
+                            "We believe great software is built with clean architecture, thoughtful design, and clear communication. Every project we deliver is crafted to create real value for your business."
                         </p>
                         <div class="pt-4 border-t border-white/20 flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center font-bold flex-shrink-0">
+                            <div class="w-11 h-11 rounded-full bg-white shadow-md p-1.5 flex items-center justify-center flex-shrink-0">
                                 <x-logo size="sm" :onlyIcon="true" />
                             </div>
                             <div>

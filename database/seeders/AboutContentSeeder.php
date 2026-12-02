@@ -21,7 +21,7 @@ class AboutContentSeeder extends Seeder
                 'section_key' => 'story',
                 'title' => 'Our Story: Born to Build Better',
                 'subtitle' => 'How We Started',
-                'content' => 'CraftByCode started as a tight-knit collective of seasoned engineers and product designers frustrated with bureaucratic agencies that overpromised and underdelivered. We resolved to construct an engineering firm centered on transparent communication, clean code craftsmanship, and relentless commitment to client success. Over the past 5+ years, we have grown into a trusted technology partner for startups, unicorns, and established businesses across North America, Europe, and Asia.',
+                'content' => "CraftByCode was founded by passionate engineers and designers who believe great software starts with clean code, honest communication, and real attention to detail.\nAs a newly established digital studio, we focus on building fast, reliable, and user-friendly websites, web applications, and custom software tailored to help growing businesses succeed online.",
                 'order' => 2,
             ],
             [
