@@ -14,7 +14,7 @@ class AboutContentSeeder extends Seeder
                 'section_key' => 'intro',
                 'title' => 'Transforming Ideas Into World-Class Digital Solutions',
                 'subtitle' => 'About CraftByCode',
-                'content' => 'Founded with a passion for software craftsmanship, CraftByCode empowers startups and enterprises with high-velocity digital solutions. We bridge the gap between creative visual design and complex technical architecture to engineer digital products that solve real-world problems and generate measurable ROI.',
+                'content' => 'CraftByCode is a modern web and software development studio built with a passion for clean code and thoughtful design. We work closely with startups, small businesses, and growing brands to turn ideas into fast, reliable websites and digital products.',
                 'order' => 1,
             ],
             [

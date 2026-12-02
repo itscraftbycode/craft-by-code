@@ -27,8 +27,17 @@
             <h1 class="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight mb-6">
                 Transforming Ideas Into <span class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 dark:from-blue-400 dark:via-indigo-400 dark:to-purple-400 bg-clip-text text-transparent">Digital Solutions</span>
             </h1>
+            @php
+                $rawIntro = trim($replaceUpPage($intro->content ?? ''));
+                $hasLegacyIntro = $rawIntro === ''
+                    || str_contains($rawIntro, 'high-velocity digital solutions')
+                    || str_contains($rawIntro, 'measurable ROI');
+                $introText = $hasLegacyIntro
+                    ? 'CraftByCode is a modern web and software development studio built with a passion for clean code and thoughtful design. We work closely with startups, small businesses, and growing brands to turn ideas into fast, reliable websites and digital products.'
+                    : $rawIntro;
+            @endphp
             <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
-                {{ $replaceUpPage($intro->content ?? 'Founded with a passion for software craftsmanship, CraftByCode empowers startups and enterprises with high-velocity digital solutions.') }}
+                {{ $introText }}
             </p>
         </div>
     </section>

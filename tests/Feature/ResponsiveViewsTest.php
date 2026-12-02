@@ -120,7 +120,7 @@ class ResponsiveViewsTest extends TestCase
             [
                 'title' => 'About UpPage Technology',
                 'subtitle' => 'About UpPage Technology',
-                'content' => 'Founded with a passion for software craftsmanship, UpPage Technology empowers startups.',
+                'content' => 'Founded with a passion for software craftsmanship, UpPage Technology empowers startups and enterprises with high-velocity digital solutions. We bridge the gap between creative visual design and complex technical architecture to engineer digital products that solve real-world problems and generate measurable ROI.',
                 'is_active' => true,
             ]
         );
@@ -140,6 +140,9 @@ class ResponsiveViewsTest extends TestCase
         $response->assertDontSee('UpPage', false);
         $response->assertDontSee('5+ years', false);
         $response->assertDontSee('unicorns', false);
+        $response->assertDontSee('high-velocity digital solutions', false);
+        $response->assertDontSee('measurable ROI', false);
+        $response->assertSee('CraftByCode is a modern web and software development studio', false);
         $response->assertSee('CraftByCode was founded by passionate engineers and designers', false);
         $response->assertSee('As a newly established digital studio', false);
         $response->assertSee('w-11 h-11 rounded-full bg-white shadow-md', false);
