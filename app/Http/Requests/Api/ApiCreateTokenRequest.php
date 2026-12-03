@@ -13,12 +13,31 @@ class ApiCreateTokenRequest extends FormRequest
         return true;
     }
 
+    public const ALLOWED_ABILITIES = [
+        '*',
+        'services.read',
+        'projects.read',
+        'dashboard.view',
+        'content.manage',
+        'inquiries.view',
+        'inquiries.read',
+        'inquiries.manage',
+        'agreements.view',
+        'agreements.manage',
+        'settings.manage',
+        'security.view',
+        'security.manage',
+        'backups.manage',
+        'users.manage',
+        'api.tokens.manage',
+    ];
+
     public function rules(): array
     {
         return [
             'name' => 'required|string|max:100',
-            'abilities' => 'nullable|array',
-            'abilities.*' => 'required|string|max:60',
+            'abilities' => 'nullable|array|max:20',
+            'abilities.*' => 'required|string|in:' . implode(',', self::ALLOWED_ABILITIES),
             'expires_in_days' => 'nullable|integer|min:1|max:365',
         ];
     }

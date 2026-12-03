@@ -26,11 +26,6 @@ class ApiAuthController extends Controller
 
         $user = User::where('email', $email)->first();
 
-        // Support multi-email alias lookup for primary admin
-        if (! $user && in_array($email, ['admin@uppage.tech', 'admin@craftbycode.tech', 'admin@craftbycode.in'], true)) {
-            $user = User::find(1);
-        }
-
         // Check account lock status
         if ($user && $user->isLockedOut()) {
             $minutes = max(1, (int) ceil($user->locked_until->diffInSeconds(now()) / 60));

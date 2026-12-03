@@ -42,4 +42,8 @@ return [
         'min_score' => (float) env('CAPTCHA_MIN_SCORE', 0.5),
     ],
 
+    'webhook' => [
+        'secret' => env('WEBHOOK_SECRET', ''),
+    ],
+
 ];

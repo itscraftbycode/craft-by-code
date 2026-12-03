@@ -13,7 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trustProxies(at: '*');
+        $trustedProxiesRaw = (string) ($_ENV['TRUSTED_PROXIES'] ?? $_SERVER['TRUSTED_PROXIES'] ?? '127.0.0.1,::1');
+        $trustedProxies = array_values(array_filter(array_map('trim', explode(',', $trustedProxiesRaw))));
+        $middleware->trustProxies(at: $trustedProxies ?: ['127.0.0.1', '::1']);
         $middleware->append(\App\Http\Middleware\SecurityHeadersMiddleware::class);
         $middleware->appendToGroup('web', \App\Http\Middleware\TrackUniqueVisitors::class);
         $middleware->alias([
@@ -23,7 +25,6 @@ return Application::configure(basePath: dirname(__DIR__))
             'api.security' => \App\Http\Middleware\ApiSecurityHeadersMiddleware::class,
             'api.botblock' => \App\Http\Middleware\BlockMaliciousBotsMiddleware::class,
             'api.sanitize' => \App\Http\Middleware\SanitizeApiInputMiddleware::class,
-            'verify.webhook' => \App\Http\Middleware\VerifyWebhookSignatureMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

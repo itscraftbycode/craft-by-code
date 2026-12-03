@@ -32,7 +32,7 @@ This repository contains a full-stack **Laravel 12** application with **MySQL**,
 1. Go to **cPanel > MySQL Databases**.
 2. Create a database: e.g. `u123456_crafbycode`.
 3. Create a database user & password: e.g. `u123456_dbuser`.
-4. Assign the user to the database with **All Privileges**.
+4. Assign the user **least-privilege** permissions on the database (`SELECT`, `INSERT`, `UPDATE`, `DELETE` for runtime, granting `CREATE`, `ALTER`, `INDEX`, `REFERENCES` only when running migrations).
 5. Open **phpMyAdmin**, select the newly created database, and click **Import**.
 6. Choose the file `database/crafbycode_dump.sql` and click **Go**.
 
@@ -96,8 +96,8 @@ sudo mysql
 ```
 ```sql
 CREATE DATABASE crafbycode CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'crafuser'@'localhost' IDENTIFIED BY 'StrongPassword123!';
-GRANT ALL PRIVILEGES ON crafbycode.* TO 'crafuser'@'localhost';
+CREATE USER 'crafuser'@'127.0.0.1' IDENTIFIED BY 'REPLACE_WITH_STRONG_RANDOM_DB_PASSWORD';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES ON crafbycode.* TO 'crafuser'@'127.0.0.1';
 FLUSH PRIVILEGES;
 EXIT;
 ```
@@ -123,7 +123,7 @@ DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_DATABASE=crafbycode
 DB_USERNAME=crafuser
-DB_PASSWORD=StrongPassword123!
+DB_PASSWORD=REPLACE_WITH_STRONG_RANDOM_DB_PASSWORD
 ```
 
 Generate App Key and link storage:

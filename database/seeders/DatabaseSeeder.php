@@ -17,7 +17,7 @@ class DatabaseSeeder extends Seeder
         // 1. Initial Admin Accounts (Only create if missing; never overwrite existing passwords or MFA)
         $initialPassword = env('ADMIN_INITIAL_PASSWORD');
         if (empty($initialPassword)) {
-            $initialPassword = app()->environment('local', 'testing') ? 'Admin@123456!' : bin2hex(random_bytes(16));
+            $initialPassword = bin2hex(random_bytes(16));
         }
 
         if (! User::where('id', 1)->exists() && ! User::where('email', 'admin@craftbycode.in')->exists() && ! User::where('email', 'admin@craftbycode.tech')->exists()) {

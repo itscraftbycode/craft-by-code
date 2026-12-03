@@ -43,7 +43,7 @@ class InquiryController extends Controller
     {
         $request->validate([
             'status' => 'required|in:new,read,in_progress,resolved',
-            'admin_notes' => 'nullable|string',
+            'admin_notes' => 'nullable|string|max:5000',
         ]);
 
         $inquiry->update([

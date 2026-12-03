@@ -24,7 +24,7 @@ class AboutContentController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:200',
             'subtitle' => 'nullable|string|max:200',
-            'content' => 'nullable|string',
+            'content' => 'nullable|string|max:20000',
             'is_active' => 'nullable|boolean',
         ]);
 

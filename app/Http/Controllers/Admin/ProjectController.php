@@ -45,11 +45,11 @@ class ProjectController extends Controller
             'image_file' => 'nullable|file|max:8192|mimes:jpg,jpeg,png,webp',
             'image' => 'nullable|string|max:500',
             'summary' => 'required|string|max:500',
-            'description' => 'nullable|string',
-            'challenge' => 'nullable|string',
-            'solution' => 'nullable|string',
-            'results' => 'nullable|string',
-            'technologies' => 'nullable|string',
+            'description' => 'nullable|string|max:50000',
+            'challenge' => 'nullable|string|max:10000',
+            'solution' => 'nullable|string|max:10000',
+            'results' => 'nullable|string|max:10000',
+            'technologies' => 'nullable|string|max:1000',
             'project_url' => 'nullable|string|max:255',
             'order' => 'nullable|integer',
             'is_featured' => 'nullable|boolean',
@@ -71,7 +71,7 @@ class ProjectController extends Controller
             } catch (\Throwable $e) {
                 \Illuminate\Support\Facades\Log::error('Project image upload failed: '.$e->getMessage());
 
-                return back()->withInput()->withErrors(['image_file' => 'Failed to save uploaded image: '.$e->getMessage()]);
+                return back()->withInput()->withErrors(['image_file' => 'Failed to save uploaded image. Please check file permissions or try another image.']);
             }
         } elseif (! empty($validated['image'])) {
             $imageInput = trim($validated['image']);
@@ -112,11 +112,11 @@ class ProjectController extends Controller
             'image_file' => 'nullable|file|max:8192|mimes:jpg,jpeg,png,webp',
             'image' => 'nullable|string|max:500',
             'summary' => 'required|string|max:500',
-            'description' => 'nullable|string',
-            'challenge' => 'nullable|string',
-            'solution' => 'nullable|string',
-            'results' => 'nullable|string',
-            'technologies' => 'nullable|string',
+            'description' => 'nullable|string|max:50000',
+            'challenge' => 'nullable|string|max:10000',
+            'solution' => 'nullable|string|max:10000',
+            'results' => 'nullable|string|max:10000',
+            'technologies' => 'nullable|string|max:1000',
             'project_url' => 'nullable|string|max:255',
             'order' => 'nullable|integer',
             'is_featured' => 'nullable|boolean',
@@ -140,7 +140,7 @@ class ProjectController extends Controller
             } catch (\Throwable $e) {
                 \Illuminate\Support\Facades\Log::error('Project image upload failed: '.$e->getMessage());
 
-                return back()->withInput()->withErrors(['image_file' => 'Failed to save uploaded image: '.$e->getMessage()]);
+                return back()->withInput()->withErrors(['image_file' => 'Failed to save uploaded image. Please check file permissions or try another image.']);
             }
         } elseif (! empty($request->input('image'))) {
             $imageInput = trim($request->input('image'));

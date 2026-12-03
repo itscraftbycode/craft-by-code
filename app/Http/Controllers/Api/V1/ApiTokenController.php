@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\ApiCreateTokenRequest;
 use App\Http\Resources\Api\ApiTokenResource;
 use App\Models\ApiToken;
+use App\Security\RolePermissions;
 use App\Security\SecurityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -44,7 +45,74 @@ class ApiTokenController extends Controller
     {
         $user = $request->user();
 
-        $abilities = $request->input('abilities') ?: ['*'];
+        if (Gate::forUser($user)->denies('create', ApiToken::class)) {
+            SecurityLogger::log('permission_denied', 'User denied API token creation', 'warning', $user, $request);
+
+            return response()->json([
+                'status' => 'error',
+                'code' => 'FORBIDDEN',
+                'message' => 'You do not have permission to create API tokens.',
+            ], 403);
+        }
+
+        /** @var ApiToken|null $currentToken */
+        $currentToken = $request->attributes->get('api_token');
+
+        $defaultAbilities = $user->isAdmin()
+            ? ['*']
+            : (RolePermissions::MATRIX[$user->role] ?? []);
+
+        $requestedAbilities = $request->input('abilities');
+        $abilities = is_array($requestedAbilities) && ! empty($requestedAbilities)
+            ? array_values(array_unique($requestedAbilities))
+            : $defaultAbilities;
+
+        if (empty($abilities)) {
+            return response()->json([
+                'status' => 'error',
+                'code' => 'FORBIDDEN',
+                'message' => 'At least one permitted scope ability must be specified.',
+            ], 403);
+        }
+
+        // Prevent privilege escalation: user and calling token must already possess every requested ability
+        foreach ($abilities as $ability) {
+            if ($ability === '*') {
+                $allowedWildcard = $user->isAdmin() && (! $currentToken || $currentToken->allows('*'));
+                if (! $allowedWildcard) {
+                    SecurityLogger::log('privilege_escalation_blocked', 'Attempted to mint wildcard API token without admin wildcard privilege', 'critical', $user, $request);
+
+                    return response()->json([
+                        'status' => 'error',
+                        'code' => 'FORBIDDEN',
+                        'message' => 'Wildcard (*) token abilities require administrator wildcard privilege.',
+                    ], 403);
+                }
+                continue;
+            }
+
+            $mappedPerm = str_replace('.read', '.view', $ability);
+            $userPermitted = in_array($ability, ['services.read', 'projects.read'], true)
+                || $user->hasPermission($ability)
+                || $user->hasPermission($mappedPerm);
+
+            $tokenPermitted = ! $currentToken
+                || $currentToken->allows($ability)
+                || $currentToken->allows($mappedPerm);
+
+            if (! $userPermitted || ! $tokenPermitted) {
+                SecurityLogger::log('privilege_escalation_blocked', "Attempted to mint token with unowned ability '{$ability}'", 'critical', $user, $request, [
+                    'requested_ability' => $ability,
+                ]);
+
+                return response()->json([
+                    'status' => 'error',
+                    'code' => 'FORBIDDEN',
+                    'message' => "Forbidden: You cannot grant ability '{$ability}' exceeding your own permissions.",
+                ], 403);
+            }
+        }
+
         $days = (int) ($request->input('expires_in_days') ?: 30);
         $expiresAt = now()->addDays($days);
 

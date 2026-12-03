@@ -29,8 +29,8 @@ class AgreementTemplateController extends Controller
             'name' => 'required|string|max:150',
             'category' => 'required|string|max:100',
             'description' => 'nullable|string|max:300',
-            'content' => 'required|string',
-            'default_payment_terms' => 'nullable|string',
+            'content' => 'required|string|max:50000',
+            'default_payment_terms' => 'nullable|string|max:5000',
             'is_active' => 'boolean',
         ]);
 
@@ -60,8 +60,8 @@ class AgreementTemplateController extends Controller
             'name' => 'required|string|max:150',
             'category' => 'required|string|max:100',
             'description' => 'nullable|string|max:300',
-            'content' => 'required|string',
-            'default_payment_terms' => 'nullable|string',
+            'content' => 'required|string|max:50000',
+            'default_payment_terms' => 'nullable|string|max:5000',
             'is_active' => 'boolean',
         ]);
 

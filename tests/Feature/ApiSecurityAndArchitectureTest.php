@@ -280,6 +280,45 @@ class ApiSecurityAndArchitectureTest extends TestCase
         $this->assertNull($staffTokenRecord->fresh()->revoked_at);
     }
 
+    public function test_api_token_creation_prevents_wildcard_or_privilege_escalation(): void
+    {
+        // Editor granted api.tokens.manage must NOT be allowed to mint wildcard ['*'] or higher abilities
+        $this->staffUser->forceFill(['permissions' => ['api.tokens.manage']])->save();
+        $editorToken = $this->generateTokenFor($this->staffUser, ['api.tokens.manage']);
+
+        $this->withToken($editorToken)
+            ->postJson('/api/v1/tokens', [
+                'name' => 'Escalated Wildcard',
+                'abilities' => ['*'],
+            ], ['User-Agent' => 'CraftByCodeClient/1.0'])
+            ->assertStatus(403);
+
+        $this->withToken($editorToken)
+            ->postJson('/api/v1/tokens', [
+                'name' => 'Escalated Agreements',
+                'abilities' => ['agreements.manage'],
+            ], ['User-Agent' => 'CraftByCodeClient/1.0'])
+            ->assertStatus(403);
+
+        // Unknown/unlisted ability rejected with 422 validation
+        $adminToken = $this->generateTokenFor($this->adminUser, ['*']);
+        $this->withToken($adminToken)
+            ->postJson('/api/v1/tokens', [
+                'name' => 'Invalid Scope',
+                'abilities' => ['nonexistent.root'],
+            ], ['User-Agent' => 'CraftByCodeClient/1.0'])
+            ->assertStatus(422);
+
+        // Limited admin token cannot escalate beyond its own abilities
+        $limitedAdminToken = $this->generateTokenFor($this->adminUser, ['api.tokens.manage', 'services.read']);
+        $this->withToken($limitedAdminToken)
+            ->postJson('/api/v1/tokens', [
+                'name' => 'Admin Escalation Attempt',
+                'abilities' => ['agreements.manage'],
+            ], ['User-Agent' => 'CraftByCodeClient/1.0'])
+            ->assertStatus(403);
+    }
+
     // ==========================================
     // 3. Role Permissions (BFLA Defense)
     // ==========================================

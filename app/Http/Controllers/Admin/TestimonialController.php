@@ -54,7 +54,7 @@ class TestimonialController extends Controller
             } catch (\Throwable $e) {
                 \Illuminate\Support\Facades\Log::error('Testimonial avatar upload failed: '.$e->getMessage());
 
-                return back()->withInput()->withErrors(['avatar_file' => 'Failed to save avatar image: '.$e->getMessage()]);
+                return back()->withInput()->withErrors(['avatar_file' => 'Failed to save avatar image. Please check file permissions or try another image.']);
             }
         } elseif (! empty($request->input('avatar'))) {
             $validated['avatar'] = trim($request->input('avatar'));
@@ -105,7 +105,7 @@ class TestimonialController extends Controller
             } catch (\Throwable $e) {
                 \Illuminate\Support\Facades\Log::error('Testimonial avatar upload failed: '.$e->getMessage());
 
-                return back()->withInput()->withErrors(['avatar_file' => 'Failed to save avatar image: '.$e->getMessage()]);
+                return back()->withInput()->withErrors(['avatar_file' => 'Failed to save avatar image. Please check file permissions or try another image.']);
             }
         } elseif (! empty($request->input('avatar'))) {
             $validated['avatar'] = trim($request->input('avatar'));

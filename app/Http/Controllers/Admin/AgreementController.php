@@ -10,6 +10,7 @@ use App\Models\WebsiteSetting;
 use App\Services\AgreementPdfService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -27,24 +28,32 @@ class AgreementController extends Controller
      */
     public function index(Request $request)
     {
+        $user = Auth::user();
+        $isManager = $user && ($user->isAdmin() || $user->hasPermission('agreements.manage'));
+
+        $baseQuery = Agreement::query();
+        if (! $isManager && $user) {
+            $baseQuery->where('created_by', $user->id);
+        }
+
         // 1. Dashboard Metrics Counters
         $metrics = [
-            'total' => Agreement::count(),
-            'draft' => Agreement::where('status', 'draft')->count(),
-            'pending_signature' => Agreement::where('status', 'pending_signature')->count(),
-            'fully_signed' => Agreement::where('status', 'fully_signed')->count(),
-            'estamp_pending' => Agreement::where('status', 'estamp_pending')->count(),
-            'active' => Agreement::where('status', 'active')->count(),
-            'expired' => Agreement::where('status', 'expired')->count(),
-            'cancelled' => Agreement::where('status', 'cancelled')->count(),
-            'total_value' => Agreement::whereNotIn('status', ['cancelled', 'expired'])->sum('contract_value'),
+            'total' => (clone $baseQuery)->count(),
+            'draft' => (clone $baseQuery)->where('status', 'draft')->count(),
+            'pending_signature' => (clone $baseQuery)->where('status', 'pending_signature')->count(),
+            'fully_signed' => (clone $baseQuery)->where('status', 'fully_signed')->count(),
+            'estamp_pending' => (clone $baseQuery)->where('status', 'estamp_pending')->count(),
+            'active' => (clone $baseQuery)->where('status', 'active')->count(),
+            'expired' => (clone $baseQuery)->where('status', 'expired')->count(),
+            'cancelled' => (clone $baseQuery)->where('status', 'cancelled')->count(),
+            'total_value' => (clone $baseQuery)->whereNotIn('status', ['cancelled', 'expired'])->sum('contract_value'),
         ];
 
         // 2. Query with search and status filtering
-        $query = Agreement::with(['template', 'creator'])->latest();
+        $query = (clone $baseQuery)->with(['template', 'creator'])->latest();
 
         if ($request->filled('status') && $request->input('status') !== 'all') {
-            $query->where('status', $request->input('status'));
+            $query->where('status', (string) $request->input('status'));
         }
 
         if ($request->filled('search')) {
@@ -97,9 +106,9 @@ class AgreementController extends Controller
             'currency' => 'required|string|size:3',
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
-            'scope_of_work' => 'nullable|string',
-            'payment_terms' => 'nullable|string',
-            'content' => 'required|string',
+            'scope_of_work' => 'nullable|string|max:10000',
+            'payment_terms' => 'nullable|string|max:5000',
+            'content' => 'required|string|max:50000',
         ]);
 
         $agreement = new Agreement($validated);
@@ -134,6 +143,8 @@ class AgreementController extends Controller
      */
     public function show(Agreement $agreement)
     {
+        Gate::authorize('view', $agreement);
+
         try {
             $agreement->loadMissing(['template', 'creator', 'updater', 'auditLogs.user']);
         } catch (\Throwable $e) {
@@ -148,6 +159,8 @@ class AgreementController extends Controller
      */
     public function edit(Agreement $agreement)
     {
+        Gate::authorize('update', $agreement);
+
         if (in_array($agreement->status, ['completed', 'cancelled'], true)) {
             return redirect()->route('admin.agreements.show', $agreement->id)
                 ->with('error', "Cannot edit an agreement with status '{$agreement->status}'.");
@@ -163,6 +176,8 @@ class AgreementController extends Controller
      */
     public function update(Request $request, Agreement $agreement)
     {
+        Gate::authorize('update', $agreement);
+
         $validated = $request->validate([
             'title' => 'required|string|max:200',
             'client_name' => 'required|string|max:120',
@@ -174,9 +189,9 @@ class AgreementController extends Controller
             'currency' => 'required|string|size:3',
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
-            'scope_of_work' => 'nullable|string',
-            'payment_terms' => 'nullable|string',
-            'content' => 'required|string',
+            'scope_of_work' => 'nullable|string|max:10000',
+            'payment_terms' => 'nullable|string|max:5000',
+            'content' => 'required|string|max:50000',
         ]);
 
         $agreement->fill($validated);
@@ -205,6 +220,8 @@ class AgreementController extends Controller
      */
     public function generatePdf(Agreement $agreement)
     {
+        Gate::authorize('update', $agreement);
+
         $this->pdfService->generate($agreement);
 
         return back()->with('success', 'Official legal PDF re-generated and cryptographically hashed.');
@@ -215,6 +232,8 @@ class AgreementController extends Controller
      */
     public function streamPdf(Agreement $agreement)
     {
+        Gate::authorize('view', $agreement);
+
         try {
             return $this->pdfService->stream($agreement);
         } catch (\Throwable $e) {
@@ -222,7 +241,7 @@ class AgreementController extends Controller
                 'exception' => $e,
             ]);
 
-            return back()->with('error', 'Unable to stream agreement PDF: ' . $e->getMessage());
+            return back()->with('error', 'Unable to stream agreement PDF right now. Please try again later.');
         }
     }
 
@@ -231,6 +250,8 @@ class AgreementController extends Controller
      */
     public function downloadPdf(Agreement $agreement)
     {
+        Gate::authorize('view', $agreement);
+
         try {
             return $this->pdfService->download($agreement);
         } catch (\Throwable $e) {
@@ -238,7 +259,7 @@ class AgreementController extends Controller
                 'exception' => $e,
             ]);
 
-            return back()->with('error', 'Unable to compile or download agreement PDF: ' . $e->getMessage());
+            return back()->with('error', 'Unable to compile or download agreement PDF right now. Please try again later.');
         }
     }
 
@@ -247,6 +268,8 @@ class AgreementController extends Controller
      */
     public function applyDigitalSignature(Request $request, Agreement $agreement)
     {
+        Gate::authorize('update', $agreement);
+
         $validated = $request->validate([
             'signatory_role' => 'required|string|max:100',
             'notes' => 'nullable|string|max:255',
@@ -306,6 +329,8 @@ class AgreementController extends Controller
      */
     public function attachEstamp(Request $request, Agreement $agreement)
     {
+        Gate::authorize('update', $agreement);
+
         $validated = $request->validate([
             'estamp_number' => 'required|string|max:80',
             'estamp_state' => 'required|string|max:80',
@@ -351,6 +376,8 @@ class AgreementController extends Controller
      */
     public function updateStatus(Request $request, Agreement $agreement)
     {
+        Gate::authorize('update', $agreement);
+
         $validated = $request->validate([
             'status' => 'required|in:draft,pending_signature,fully_signed,estamp_pending,active,completed,expired,cancelled',
             'cancellation_reason' => 'required_if:status,cancelled|nullable|string|max:500',
@@ -391,7 +418,13 @@ class AgreementController extends Controller
      */
     public function archive(Request $request)
     {
+        $user = Auth::user();
+        $isManager = $user && ($user->isAdmin() || $user->hasPermission('agreements.manage'));
+
         $query = Agreement::whereIn('status', ['fully_signed', 'active', 'completed'])->latest();
+        if (! $isManager && $user) {
+            $query->where('created_by', $user->id);
+        }
 
         if ($request->filled('search')) {
             $s = \App\Security\UrlValidator::escapeLike((string) $request->input('search'));
@@ -413,7 +446,13 @@ class AgreementController extends Controller
      */
     public function auditLogs(Request $request)
     {
+        $user = Auth::user();
+        $isManager = $user && ($user->isAdmin() || $user->hasPermission('agreements.manage'));
+
         $query = AgreementAuditLog::with(['agreement', 'user'])->latest();
+        if (! $isManager && $user) {
+            $query->whereHas('agreement', fn ($q) => $q->where('created_by', $user->id));
+        }
 
         if ($request->filled('action')) {
             $query->where('action', $request->input('action'));
@@ -479,6 +518,8 @@ class AgreementController extends Controller
      */
     public function destroy(Agreement $agreement)
     {
+        Gate::authorize('delete', $agreement);
+
         $num = $agreement->agreement_number;
 
         if ($agreement->pdf_path && Storage::disk('local')->exists($agreement->pdf_path)) {
@@ -509,6 +550,8 @@ class AgreementController extends Controller
      */
     public function clearDummyAgreements()
     {
+        abort_unless(Auth::user()?->isAdmin(), 403, 'Only administrators can clear sample agreements.');
+
         $dummyAgreements = Agreement::whereIn('agreement_number', [
             'AGR-2026-0001',
             'AGR-2026-0002',

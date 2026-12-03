@@ -32,12 +32,18 @@ class ApiInquiryController extends Controller
 
         $query = ContactInquiry::latest();
 
-        if ($request->has('status')) {
-            $query->where('status', (string) $request->input('status'));
+        $filters = $request->validate([
+            'status' => 'nullable|string|in:new,read,in_progress,resolved',
+            'search' => 'nullable|string|max:100',
+        ]);
+
+        if (! empty($filters['status'])) {
+            $query->where('status', $filters['status']);
         }
 
-        if ($request->has('search')) {
-            $term = '%' . $request->input('search') . '%';
+        if (! empty($filters['search'])) {
+            $escaped = \App\Security\UrlValidator::escapeLike((string) $filters['search']);
+            $term = '%' . $escaped . '%';
             $query->where(function ($q) use ($term) {
                 $q->where('name', 'like', $term)
                   ->orWhere('email', 'like', $term)

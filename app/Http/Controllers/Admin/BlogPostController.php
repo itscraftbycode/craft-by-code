@@ -45,7 +45,7 @@ class BlogPostController extends Controller
             'image_file' => 'nullable|file|max:8192|mimes:jpg,jpeg,png,webp',
             'image' => 'nullable|string|max:500',
             'excerpt' => 'required|string|max:500',
-            'content' => 'required|string',
+            'content' => 'required|string|max:50000',
             'read_time' => 'nullable|string|max:30',
             'author_name' => 'nullable|string|max:100',
             'is_featured' => 'nullable|boolean',
@@ -63,7 +63,7 @@ class BlogPostController extends Controller
             } catch (\Throwable $e) {
                 \Illuminate\Support\Facades\Log::error('Blog image upload failed: '.$e->getMessage());
 
-                return back()->withInput()->withErrors(['image_file' => 'Failed to save uploaded image: '.$e->getMessage()]);
+                return back()->withInput()->withErrors(['image_file' => 'Failed to save uploaded image. Please check file permissions or try another image.']);
             }
         } elseif (! empty($validated['image'])) {
             $imageInput = trim($validated['image']);
@@ -103,7 +103,7 @@ class BlogPostController extends Controller
             'image_file' => 'nullable|file|max:8192|mimes:jpg,jpeg,png,webp',
             'image' => 'nullable|string|max:500',
             'excerpt' => 'required|string|max:500',
-            'content' => 'required|string',
+            'content' => 'required|string|max:50000',
             'read_time' => 'nullable|string|max:30',
             'author_name' => 'nullable|string|max:100',
             'is_featured' => 'nullable|boolean',
@@ -123,7 +123,7 @@ class BlogPostController extends Controller
             } catch (\Throwable $e) {
                 \Illuminate\Support\Facades\Log::error('Blog image upload failed: '.$e->getMessage());
 
-                return back()->withInput()->withErrors(['image_file' => 'Failed to save uploaded image: '.$e->getMessage()]);
+                return back()->withInput()->withErrors(['image_file' => 'Failed to save uploaded image. Please check file permissions or try another image.']);
             }
         } elseif (! empty($request->input('image'))) {
             $imageInput = trim($request->input('image'));

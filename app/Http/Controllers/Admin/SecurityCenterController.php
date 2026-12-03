@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
 class SecurityCenterController extends Controller
@@ -120,6 +121,8 @@ class SecurityCenterController extends Controller
 
     public function revokeToken(Request $request, ApiToken $apiToken)
     {
+        Gate::authorize('delete', $apiToken);
+
         $apiToken->forceFill(['revoked_at' => now()])->save();
 
         SecurityLogger::log('api_token_revoked', "Revoked API token '{$apiToken->name}'", 'warning', Auth::user(), $request, [

@@ -55,6 +55,7 @@ class SecurityHardeningTest extends TestCase
         preg_match('/script-src\s+([^;]+)/', $csp, $scriptDirective);
         $this->assertNotEmpty($scriptDirective[1] ?? '');
         $this->assertStringNotContainsString("'unsafe-inline'", $scriptDirective[1]);
+        $this->assertStringNotContainsString("'unsafe-eval'", $scriptDirective[1]);
 
         $login = $this->get('/admin/login');
         $login->assertOk();
@@ -432,5 +433,47 @@ class SecurityHardeningTest extends TestCase
 
         // Cleanup test-created sqlite snapshot from backup folder
         @unlink(storage_path('app/private/backups/'.$latestFile));
+    }
+
+    public function test_admin_agreement_and_token_revoke_enforce_ownership_idor_checks(): void
+    {
+        $owner = $this->createBackofficeUser('editor', 'Str0ng!Pass#2026');
+        $otherViewer = $this->createBackofficeUser('viewer', 'Str0ng!Pass#2026');
+        $otherViewer->forceFill(['permissions' => ['agreements.view', 'security.manage']])->save();
+
+        $agreement = \App\Models\Agreement::create([
+            'agreement_number' => 'AGR-2026-8801',
+            'title' => 'Private Owner Agreement',
+            'client_name' => 'Secret Client',
+            'client_email' => 'secret@client.test',
+            'contract_value' => 12000,
+            'currency' => 'USD',
+            'status' => 'draft',
+            'content' => 'Confidential contract terms.',
+            'created_by' => $owner->id,
+        ]);
+
+        // Another non-manager user cannot view or download another user's agreement via URL ID
+        $this->actingAs($otherViewer)
+            ->get(route('admin.agreements.show', $agreement->id))
+            ->assertForbidden();
+
+        $this->actingAs($otherViewer)
+            ->get(route('admin.agreements.download', $agreement->id))
+            ->assertForbidden();
+
+        // Owner's API token cannot be revoked by another non-admin user via Security Center
+        $ownerToken = ApiToken::create([
+            'user_id' => $owner->id,
+            'name' => 'Owner Only Token',
+            'token_hash' => hash('sha256', 'owner_secret_token_999'),
+            'abilities' => ['services.read'],
+        ]);
+
+        $this->actingAs($otherViewer)
+            ->delete(route('admin.security.tokens.revoke', $ownerToken->id))
+            ->assertForbidden();
+
+        $this->assertNull($ownerToken->fresh()->revoked_at);
     }
 }

@@ -18,14 +18,14 @@ class CaptchaValidator
             return true;
         }
 
-        $secret = (string) config('services.captcha.secret_key', env('CAPTCHA_SECRET_KEY', ''));
+        $secret = (string) config('services.captcha.secret_key', '');
 
         // If no secret key is configured, gracefully fall back to Honeypot protection
         if (empty(trim($secret))) {
             return true;
         }
 
-        $driver = strtolower((string) config('services.captcha.driver', env('CAPTCHA_DRIVER', 'recaptcha')));
+        $driver = strtolower((string) config('services.captcha.driver', 'recaptcha_v3'));
 
         $token = $request->input('g-recaptcha-response')
             ?? $request->input('cf-turnstile-response')

@@ -32,12 +32,18 @@ class ApiAgreementController extends Controller
             $query->where('created_by', $user->id);
         }
 
-        if ($request->has('status')) {
-            $query->where('status', (string) $request->input('status'));
+        $filters = $request->validate([
+            'status' => 'nullable|string|in:draft,pending_signature,fully_signed,estamp_pending,active,completed,expired,cancelled',
+            'search' => 'nullable|string|max:100',
+        ]);
+
+        if (! empty($filters['status'])) {
+            $query->where('status', $filters['status']);
         }
 
-        if ($request->has('search')) {
-            $term = '%' . $request->input('search') . '%';
+        if (! empty($filters['search'])) {
+            $escaped = \App\Security\UrlValidator::escapeLike((string) $filters['search']);
+            $term = '%' . $escaped . '%';
             $query->where(function ($q) use ($term) {
                 $q->where('agreement_number', 'like', $term)
                   ->orWhere('title', 'like', $term)

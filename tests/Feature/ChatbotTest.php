@@ -19,7 +19,7 @@ class ChatbotTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertSee('craftChatbot(', false);
+        $response->assertSee('x-data="craftChatbot"', false);
         $response->assertSee('/chatbot/message', false);
         $response->assertSee('/chatbot/lead', false);
         $response->assertSee('Chat with Us', false);
