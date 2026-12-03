@@ -1,6 +1,6 @@
 @php
-    $siteKey = config('services.captcha.site_key', env('CAPTCHA_SITE_KEY', ''));
-    $driver = strtolower(config('services.captcha.driver', env('CAPTCHA_DRIVER', 'recaptcha_v3')));
+    $siteKey = (string) config('services.captcha.site_key', '');
+    $driver = strtolower((string) config('services.captcha.driver', 'recaptcha_v3'));
     $nonce = $cspNonce ?? null;
 @endphp
 

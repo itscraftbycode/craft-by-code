@@ -2,12 +2,9 @@
     $navServices = \App\Models\Service::active()->orderBy('order')->take(6)->get();
 @endphp
 
-<header x-data="{ mobileMenuOpen: false, scrolled: false }" 
-        x-init="window.addEventListener('scroll', () => { scrolled = window.scrollY > 20 })"
+<header x-data="navbarMenu"
         class="sticky top-0 z-40 w-full pt-3 sm:pt-4 pb-2 px-3 sm:px-6 lg:px-8 pointer-events-none transition-all duration-300">
-    <div :class="scrolled
-            ? 'bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl shadow-[0_12px_36px_rgba(15,23,42,0.08)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.45)] border-slate-200/80 dark:border-slate-700/80'
-            : 'bg-white/90 dark:bg-slate-900/85 backdrop-blur-md shadow-[0_8px_30px_rgba(15,23,42,0.05)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.35)] border-slate-200/60 dark:border-slate-800'"
+    <div :class="pillClass"
          class="pointer-events-auto max-w-6xl mx-auto rounded-full border transition-all duration-300 px-4 sm:px-6 lg:px-8">
 
         <!-- Desktop Left-Logo Floating Pill Navigation -->
@@ -25,24 +22,24 @@
                         Home
                     </a>
                     <!-- Services Multi-Page Dropdown -->
-                    <div x-data="{ servicesDropdownOpen: false }" 
-                         @mouseenter="servicesDropdownOpen = true" 
-                         @mouseleave="servicesDropdownOpen = false" 
-                         @click.away="servicesDropdownOpen = false"
-                         @keydown.escape.window="servicesDropdownOpen = false"
+                    <div x-data="dropdownState" data-initial="false"
+                         @mouseenter="show" 
+                         @mouseleave="hide" 
+                         @click.away="hide"
+                         @keydown.escape.window="hide"
                          class="relative">
                         <a href="{{ route('services.index') }}" 
                            class="inline-flex items-center gap-1 text-sm xl:text-[15px] whitespace-nowrap transition py-1 {{ request()->routeIs('services.*') ? 'text-blue-600 dark:text-blue-400 font-semibold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white font-medium' }}"
-                           aria-expanded="servicesDropdownOpen"
+                           :aria-expanded="open"
                            aria-haspopup="true">
                             <span>Services</span>
-                            <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="{ 'rotate-180': servicesDropdownOpen }" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="iconClass" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path d="M19 9l-7 7-7-7"/>
                             </svg>
                         </a>
 
                         <!-- Dropdown Menu -->
-                        <div x-show="servicesDropdownOpen" 
+                        <div x-show="open" 
                              x-transition:enter="transition ease-out duration-200"
                              x-transition:enter-start="opacity-0 translate-y-2 scale-95"
                              x-transition:enter-end="opacity-100 translate-y-0 scale-100"
@@ -126,11 +123,11 @@
 
             <div class="flex items-center gap-2 flex-shrink-0">
                 <x-theme-toggle :compact="true" />
-                <button @click="mobileMenuOpen = !mobileMenuOpen" 
+                <button @click="toggleMobile" 
                         type="button" 
                         class="p-2 rounded-full text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none"
                         aria-label="Toggle navigation">
-                    <svg x-show="!mobileMenuOpen" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <svg x-show="isClosed" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path d="M4 6h16M4 12h16M4 18h16"/>
                     </svg>
                     <svg x-show="mobileMenuOpen" x-cloak class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -161,18 +158,18 @@
             Home
         </a>
         <!-- Mobile Expandable Services Accordion -->
-        <div x-data="{ mobileServicesOpen: {{ request()->routeIs('services.*') ? 'true' : 'false' }} }" class="rounded-xl overflow-hidden">
+        <div x-data="dropdownState" data-initial="{{ request()->routeIs('services.*') ? 'true' : 'false' }}" class="rounded-xl overflow-hidden">
             <div class="flex items-center justify-between px-3 py-2.5 rounded-lg text-base font-medium {{ request()->routeIs('services.*') ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800' }}">
                 <a href="{{ route('services.index') }}" class="flex-1">
                     Services
                 </a>
-                <button @click="mobileServicesOpen = !mobileServicesOpen" type="button" class="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 focus:outline-none" aria-label="Toggle Services list">
-                    <svg class="w-4 h-4 transition-transform duration-200" :class="{ 'rotate-180': mobileServicesOpen }" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <button @click="toggle" type="button" class="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 focus:outline-none" aria-label="Toggle Services list">
+                    <svg class="w-4 h-4 transition-transform duration-200" :class="iconClass" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path d="M19 9l-7 7-7-7"/>
                     </svg>
                 </button>
             </div>
-            <div x-show="mobileServicesOpen" x-cloak class="mt-1 pl-3 pr-2 py-1.5 space-y-1 bg-slate-50/70 dark:bg-slate-950/40 rounded-xl">
+            <div x-show="open" x-cloak class="mt-1 pl-3 pr-2 py-1.5 space-y-1 bg-slate-50/70 dark:bg-slate-950/40 rounded-xl">
                 <a href="{{ route('services.index') }}" class="block px-3 py-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline">
                     &rarr; All Services Overview
                 </a>

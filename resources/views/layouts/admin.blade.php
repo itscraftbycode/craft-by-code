@@ -29,18 +29,18 @@
     </style>
     @stack('styles')
 </head>
-<body class="admin-shell bg-slate-100 dark:bg-[#080D19] text-slate-800 dark:text-slate-100 antialiased min-h-screen flex overflow-x-clip transition-colors duration-200" x-data="{ sidebarOpen: false }">
+<body class="admin-shell bg-slate-100 dark:bg-[#080D19] text-slate-800 dark:text-slate-100 antialiased min-h-screen flex overflow-x-clip transition-colors duration-200" x-data="adminSidebar">
 
     <!-- Left Sidebar -->
     <aside class="fixed inset-y-0 left-0 z-50 w-64 bg-[#080D19] text-slate-300 flex flex-col justify-between transition-transform duration-300 lg:translate-x-0"
-           :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
+           :class="sidebarTransformClass">
         
         <!-- Sidebar Header / Logo -->
         <div class="p-6 border-b border-slate-800 flex items-center justify-between">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2">
                 <x-logo size="sm" dark="true" />
             </a>
-            <button @click="sidebarOpen = false" class="lg:hidden text-slate-400 hover:text-white">
+            <button @click="close" class="lg:hidden text-slate-400 hover:text-white">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
             </button>
         </div>
@@ -165,7 +165,7 @@
 
     <!-- Backdrop for mobile drawer -->
     <div x-show="sidebarOpen" 
-         @click="sidebarOpen = false" 
+         @click="close" 
          x-cloak 
          class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm lg:hidden"></div>
 
@@ -174,7 +174,7 @@
         <!-- Topbar -->
         <header class="h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 flex items-center justify-between px-4 sm:px-8 gap-3">
             <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-                <button @click="sidebarOpen = !sidebarOpen" class="lg:hidden p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg flex-shrink-0" aria-label="Toggle sidebar">
+                <button @click="toggle" class="lg:hidden p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg flex-shrink-0" aria-label="Toggle sidebar">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
                 <div class="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">

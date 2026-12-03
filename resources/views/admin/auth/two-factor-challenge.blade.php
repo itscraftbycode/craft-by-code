@@ -17,7 +17,7 @@
             <x-theme-toggle :compact="true" />
         </div>
 
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl" x-data="{ useRecovery: false }">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl" x-data="toggleFlag" data-initial="false">
             <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-4">
                 <x-icon name="shield-check" class="w-6 h-6" />
             </div>
@@ -34,22 +34,22 @@
             <form action="{{ route('admin.two-factor.verify', [], false) }}" method="POST" class="space-y-4">
                 @csrf
 
-                <div x-show="!useRecovery">
+                <div x-show="isInactive">
                     <label for="code" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Authenticator Code (6 Digits)</label>
                     <input type="text" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"
                            class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl text-sm tracking-widest font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
 
-                <div x-show="useRecovery" x-cloak>
+                <div x-show="active" x-cloak>
                     <label for="recovery_code" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">One-Time Recovery Code</label>
                     <input type="text" id="recovery_code" name="recovery_code" placeholder="XXXX-XXXX-XXXX"
                            class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl text-sm uppercase font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
 
                 <div class="flex justify-end">
-                    <button type="button" @click="useRecovery = !useRecovery" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">
-                        <span x-show="!useRecovery">Use a recovery code instead</span>
-                        <span x-show="useRecovery" x-cloak>Use authenticator app code</span>
+                    <button type="button" @click="toggle" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+                        <span x-show="isInactive">Use a recovery code instead</span>
+                        <span x-show="active" x-cloak>Use authenticator app code</span>
                     </button>
                 </div>
 

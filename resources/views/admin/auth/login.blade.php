@@ -39,7 +39,7 @@
 
         <!-- Login Card -->
         <div class="bg-white dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-xl dark:shadow-2xl"
-             x-data="{ showPass: false }">
+             x-data="loginPassword">
             
             <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Sign in to your account</h2>
             <p class="text-xs text-slate-500 dark:text-slate-400 mb-6">Enter your authorized administrative credentials to continue.</p>
@@ -86,13 +86,13 @@
                         <a href="{{ route('admin.password.request') }}" class="text-xs text-blue-600 dark:text-blue-400 hover:underline transition">Forgot password?</a>
                     </div>
                     <div class="relative">
-                        <input :type="showPass ? 'text' : 'password'" id="password" name="password" required autocomplete="current-password"
+                        <input :type="inputType" id="password" name="password" required autocomplete="current-password"
                                placeholder="Enter password"
                                class="w-full pl-4 pr-12 py-3 bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-700/80 rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition">
-                        <button type="button" @click="showPass = !showPass" 
+                        <button type="button" @click="toggle" 
                                 class="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-700 dark:hover:text-white transition"
                                 aria-label="Toggle password visibility">
-                            <svg x-show="!showPass" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg x-show="isHidden" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                             <svg x-show="showPass" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
                         </button>
                     </div>

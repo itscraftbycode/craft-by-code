@@ -1,4 +1,4 @@
-<div x-data="{ show: true }" x-show="show" x-cloak x-transition:leave="transition ease-in duration-300 transform opacity-0 translate-y-2" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 z-50 sm:max-w-md space-y-2">
+<div x-data="toggleFlag" data-initial="true" x-show="active" x-cloak x-transition:leave="transition ease-in duration-300 transform opacity-0 translate-y-2" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 z-50 sm:max-w-md space-y-2">
     @if(session('info'))
         <div class="flex items-start p-4 bg-blue-900/95 backdrop-blur-md text-blue-100 rounded-xl shadow-2xl border border-blue-500/30">
             <div class="flex-shrink-0 text-blue-400 mt-0.5">
@@ -7,7 +7,7 @@
             <div class="ml-3 flex-1 text-sm font-medium">
                 {{ session('info') }}
             </div>
-            <button @click="show = false" type="button" class="ml-auto text-blue-400 hover:text-white transition" aria-label="Close">
+            <button @click="hide" type="button" class="ml-auto text-blue-400 hover:text-white transition" aria-label="Close">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
             </button>
         </div>
@@ -21,7 +21,7 @@
             <div class="ml-3 flex-1 text-sm font-medium">
                 {{ session('success') }}
             </div>
-            <button @click="show = false" type="button" class="ml-auto text-emerald-400 hover:text-white transition">
+            <button @click="hide" type="button" class="ml-auto text-emerald-400 hover:text-white transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
             </button>
         </div>
@@ -35,7 +35,7 @@
             <div class="ml-3 flex-1 text-sm font-medium">
                 {{ session('error') }}
             </div>
-            <button @click="show = false" type="button" class="ml-auto text-rose-400 hover:text-white transition">
+            <button @click="hide" type="button" class="ml-auto text-rose-400 hover:text-white transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
             </button>
         </div>
@@ -54,7 +54,7 @@
                     @endforeach
                 </ul>
             </div>
-            <button @click="show = false" type="button" class="ml-auto text-amber-400 hover:text-white transition">
+            <button @click="hide" type="button" class="ml-auto text-amber-400 hover:text-white transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
             </button>
         </div>
